@@ -36,6 +36,10 @@ const envSchema = z
   .refine((e) => e.LLM_PROVIDER !== 'gemini' || e.GEMINI_API_KEY, {
     path: ['GEMINI_API_KEY'],
     message: 'is required when LLM_PROVIDER=gemini',
+  })
+  .refine((e) => e.LLM_PROVIDER === 'mock' || !e.GROQ_API_KEY || e.GEMINI_API_KEY, {
+    path: ['GROQ_API_KEY'],
+    message: 'is only a spare key, set GEMINI_API_KEY too',
   });
 
 export function parseEnv(env: Record<string, string | undefined>) {

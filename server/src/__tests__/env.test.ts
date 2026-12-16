@@ -16,6 +16,7 @@ describe('parseEnv', () => {
     [{ FAKE_GEN_FAIL_RATE: '20' }, /FAKE_GEN_FAIL_RATE/],
     [{ FAKE_GEN_MIN_S: '30' }, /FAKE_GEN_MIN_S/],
     [{ LLM_PROVIDER: 'gemini' }, /GEMINI_API_KEY/],
+    [{ GROQ_API_KEY: 'key' }, /GROQ_API_KEY/],
   ])('%o stops the start and names the variable', (env, message) => {
     expect(() => parseEnv(env)).toThrow(message);
   });
