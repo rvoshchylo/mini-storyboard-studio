@@ -53,6 +53,7 @@ export const en = {
     unapprove: 'Remove approval',
     notInScript: 'differs from the script',
     takeFailed: 'Take {{n}} failed.',
+    takeStale: 'Take {{n}} was drawn from an old description. Generate again to update the frame.',
   },
   status: {
     waiting: 'waiting',
@@ -79,15 +80,18 @@ export const en = {
     label: 'Takes',
     take: 'Take {{n}}',
     approvedTake: 'Take {{n}}, approved',
+    stale: 'drawn from an old description',
   },
   editor: {
     action: 'Action',
     duration: 'Duration, s',
     speaker: 'Speaker',
+    characters: 'In the shot',
     noLine: '— no line —',
     line: 'Line',
     counter: '{{words}} / {{max}} words',
-    approvalWarning: 'The frame was drawn from the old description, so saving will remove the approval.',
+    emptyLine: 'Type the line or choose “no line”.',
+    approvalWarning: 'This edit changes what the frame should show, so saving will remove the approval.',
     save: 'Save',
   },
   generationErrors: {

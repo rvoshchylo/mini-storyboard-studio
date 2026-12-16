@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Shot } from '../../../shared/types';
+import { isStale } from '../../../shared/imagePrompt';
+import type { Character, Shot } from '../../../shared/types';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
 interface Props {
   shot: Shot;
+  characters: Character[];
   disabled: boolean;
   onApprove: (takeId: string) => void;
   onClose: () => void;
 }
 
-export function TakesDialog({ shot, disabled, onApprove, onClose }: Props) {
+export function TakesDialog({ shot, characters, disabled, onApprove, onClose }: Props) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -52,6 +54,7 @@ export function TakesDialog({ shot, disabled, onApprove, onClose }: Props) {
                       {t('shot.approveTake', { n: i + 1 })}
                     </Button>
                   )}
+                  {isStale(take, shot, characters) && <Badge tone="warn">⚠ {t('takes.stale')}</Badge>}
                 </figure>
               ),
           )}

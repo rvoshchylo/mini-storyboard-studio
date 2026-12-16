@@ -29,6 +29,7 @@ npm workspaces: `server/` (Fastify), `web/` (React + Vite), `shared/` (types and
 
 ```
 shared/rules.ts          shot rules (2–6 s, known characters, words ≤ duration × 2.5) in one function, checkShot
+shared/imagePrompt.ts    shot → image prompt; tells whether a take was drawn from an old description
 server/src/
   domain/                pure logic: LLM answer → validated shots, prompts, errors
   services/
@@ -59,7 +60,7 @@ web/src/                 queries (TanStack Query: one hook per request), hooks (
 
 - One scene at a time: a new scene replaces the board.
 - A running generation cannot be cancelled. After the scene is replaced, it finishes in the background and holds its slot.
-- After an edit of the action the approval is removed, but older takes are not marked as drawn from the old description.
+- A take drawn from an old description is marked, but it can still be approved.
 - Outfits are shown on the card but cannot be edited.
 - The prompt demands that spoken lines stay word for word. A line that is not in the script is marked on its card, but a skipped sentence is not detected.
 - Free Gemini models can be overloaded. If none of them answers, the user sees an explanation and can retry; the text stays in the field.
@@ -68,4 +69,8 @@ web/src/                 queries (TanStack Query: one hook per request), hooks (
 
 ## Decisions and trade-offs
 
-_TODO: 5–10 sentences._
+The model is never trusted: code checks every answer, and the same `checkShot` runs in the planner, in the API and in the editor, so the rules cannot drift apart. If the answer is still invalid after two corrections, I save nothing instead of a partly correct board; the producer may have to retry, but never works with a broken shot list. Passing the rules is not enough, because a model can fit the word limit by shortening a speech, so the prompt demands cutting it into pieces and the card marks any line that is not in the script.
+
+The state is one JSON file and the queue is a small in-memory limiter, without a database or a job queue. This is enough for one board and one process, and interrupted takes are queued again after a restart, but it would not scale to several users or servers. I chose polling over WebSocket for the same reason: it is simpler and recovers from a lost connection by itself, at the cost of up to 1.5 s of delay and requests while nothing is happening.
+
+A new generation never overwrites an old one: takes are kept, and approval points to one of them. Changing what the frame should show removes the approval, while changing only the words or the duration keeps it, because the picture is still valid. Takes drawn from an old description are marked but not blocked, since the producer may still prefer one. With more time I would add cancellation, editing of outfits, and browser tests for the main flow.

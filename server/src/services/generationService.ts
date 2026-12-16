@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { buildImagePrompt } from '../../../shared/imagePrompt';
 import { isActive } from '../../../shared/rules';
 import type { Character, GenerationErrorCode, Shot, Take } from '../../../shared/types';
 import { findTake } from '../domain/board';
-import { buildImagePrompt } from '../domain/imagePrompt';
 import type { Limiter } from './limiter';
 import { GenerationError, type BoardStore, type ImageGenerator } from './ports';
 

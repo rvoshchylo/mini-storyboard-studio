@@ -89,6 +89,19 @@ describe('API', () => {
     expect(ok.body.shots[0]!.characters).toEqual(['maya', 'claire']);
   });
 
+  it('a character can be removed from a shot, but not the one who speaks', async () => {
+    const { call } = setup();
+    const { body } = await call('POST', '/api/scene', { text: SCENE });
+    const url = `/api/shots/${body.shots[0]!.id}`;
+    const charactersAfter = async (patch: object) =>
+      (await call('PUT', url, patch)).body.shots[0]!.characters;
+
+    expect(await charactersAfter({ characters: ['maya', 'claire'] })).toEqual(['maya', 'claire']);
+    expect(await charactersAfter({ characters: ['maya'] })).toEqual(['maya']);
+    const line = { speaker: 'maya', text: 'Hi.' };
+    expect(await charactersAfter({ characters: ['claire'], line })).toEqual(['claire', 'maya']);
+  });
+
   it('approval is dropped when the picture changes and kept when only the line does', async () => {
     const { call, calls } = setup();
     const { body } = await call('POST', '/api/scene', { text: SCENE });
@@ -143,6 +156,7 @@ describe('API', () => {
     ['empty action', { action: '   ' }],
     ['too short', { duration: 1 }],
     ['too long', { duration: 7 }],
+    ['unknown character', { characters: ['waiter'] }],
     ['unknown speaker', { line: { speaker: 'waiter', text: 'Hi' } }],
   ])('edit with %s → 422 and nothing changes', async (_name, patch) => {
     const { call, store } = setup();

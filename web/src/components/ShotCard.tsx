@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isStale } from '../../../shared/imagePrompt';
 import { isActive, shotStatus } from '../../../shared/rules';
 import type { BoardMeta, Character, Shot, ShotStatus } from '../../../shared/types';
 import { LATEST, nextStepAfterFailure, previewTake, type TakeSelection } from '../lib/board';
@@ -61,6 +62,10 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
       t(`nextSteps.${nextStepAfterFailure(shot)}`),
     ].join(' ');
   const problem = actionError ? errorText(t, actionError) : takeError;
+  const staleNotice =
+    preview &&
+    isStale(preview, shot, characters) &&
+    t('shot.takeStale', { n: shot.takes.indexOf(preview) + 1 });
   const problemTone = !actionError && shot.approvedTakeId ? 'warn' : 'danger';
   const outfitChanges = Object.entries(shot.outfits ?? {}).filter(([id]) => shot.characters.includes(id));
 
@@ -82,6 +87,7 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
       {comparing && (
         <TakesDialog
           shot={shot}
+          characters={characters}
           disabled={sending}
           onApprove={(takeId) => {
             setSelection(null);
@@ -129,10 +135,20 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
         ) : (
           <>
             <div className="flex min-h-16 items-center gap-2">
-              <TakeStrip shot={shot} selectedId={preview?.id} onSelect={setSelection} />
+              <TakeStrip
+                shot={shot}
+                characters={characters}
+                selectedId={preview?.id}
+                onSelect={setSelection}
+              />
               {problem && (
                 <Alert compact tone={problemTone}>
                   {problem}
+                </Alert>
+              )}
+              {!problem && staleNotice && (
+                <Alert compact tone="warn">
+                  {staleNotice}
                 </Alert>
               )}
             </div>

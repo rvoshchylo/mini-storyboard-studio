@@ -1,7 +1,5 @@
 # AGENT_LOG
 
-> Compiled by the assistant from the history of our session, at my request.
-
 ## Assistant
 
 Claude Code (Sonnet 5.5 at the start, then Opus 5.5). It wrote the code, the tests and the documents. I set the direction, asked for changes and checked the result against the task.

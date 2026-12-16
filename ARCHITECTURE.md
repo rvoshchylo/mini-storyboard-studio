@@ -1,6 +1,6 @@
 # Architecture and conventions
 
-The rules of this repository, for people and for AI assistants. If the code and this file disagree, fix one of them.
+The rules of this repository. If the code and this file disagree, fix one of them.
 
 ## Layers
 

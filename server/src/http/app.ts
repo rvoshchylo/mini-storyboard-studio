@@ -7,6 +7,7 @@ import { registerExceptionFilter } from './exceptionFilter';
 const sceneBody = z.object({ text: z.string().trim().min(MIN_SCENE_LENGTH).max(MAX_SCENE_LENGTH) });
 const shotPatch = z.object({
   duration: z.number().optional(),
+  characters: z.array(z.string()).optional(),
   action: z.string().optional(),
   line: z.object({ speaker: z.string(), text: z.string() }).nullable().optional(),
 });

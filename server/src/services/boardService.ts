@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { buildImagePrompt } from '../../../shared/imagePrompt';
 import { checkShot, hasFailed, withSpeaker } from '../../../shared/rules';
 import type { BoardMeta, BoardState, Character, Scene, Shot, ShotPatch } from '../../../shared/types';
 import { findShot, hasActiveTake } from '../domain/board';
-import { buildImagePrompt } from '../domain/imagePrompt';
 import { BoardError } from '../domain/errors';
 import type { GenerationService } from './generationService';
 import type { LlmClient } from './llm/types';
@@ -64,7 +64,7 @@ export class BoardService {
       duration: patch.duration ?? shot.duration,
       action: (patch.action ?? shot.action).trim(),
       line: line?.text.trim() ? { speaker: line.speaker, text: line.text.trim() } : null,
-      characters: shot.characters,
+      characters: [...new Set(patch.characters ?? shot.characters)],
     };
     next.characters = withSpeaker(next.characters, next.line);
 

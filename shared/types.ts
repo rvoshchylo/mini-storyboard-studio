@@ -46,7 +46,7 @@ export interface Scene {
   createdAt: string;
 }
 
-export type ShotPatch = Partial<Pick<Shot, 'duration' | 'action' | 'line'>>;
+export type ShotPatch = Partial<Pick<Shot, 'duration' | 'characters' | 'action' | 'line'>>;
 
 export interface BoardMeta {
   llmProvider: 'gemini' | 'mock';
