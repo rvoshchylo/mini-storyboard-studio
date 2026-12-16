@@ -18,7 +18,7 @@ export class GroqClient implements LlmClient {
       {
         model: this.model,
         messages,
-        temperature: 0.3,
+        temperature: 0,
         reasoning_effort: 'low',
         response_format: { type: 'json_object' },
       },
