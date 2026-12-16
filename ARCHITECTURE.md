@@ -11,7 +11,7 @@ HTTP (http/) ──► services ──► domain (pure logic)
                      │
                      └──► ports: LlmClient, ImageGenerator, BoardStore
                               ▲
-                              └─ adapters: GeminiClient, FallbackLlmClient, MockLlmClient,
+                              └─ adapters: GeminiClient, GroqClient, FallbackLlmClient, MockLlmClient,
                                            fake generator, JsonStore
 ```
 

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeminiClient } from '../services/llm/gemini';
+import { GroqClient } from '../services/llm/groq';
 import { FallbackLlmClient } from '../services/llm/fallback';
 import { LlmError, type LlmClient } from '../services/llm/types';
 
@@ -46,6 +47,36 @@ describe('GeminiClient', () => {
   });
 });
 
+describe('GroqClient', () => {
+  const groq = new GroqClient('groq-key', 'some-model');
+
+  it('sends the key only in a header and returns the text', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: '{"a":1}' } }] }));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await groq.complete([{ role: 'user', content: 'scene' }])).toBe('{"a":1}');
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).not.toContain('groq-key');
+    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer groq-key');
+    expect(JSON.parse(init?.body as string)).toMatchObject({
+      model: 'some-model',
+      messages: [{ role: 'user', content: 'scene' }],
+    });
+  });
+
+  it('a request above the free token limit is a rate limit', async () => {
+    respond(new Response('{}', { status: 413 }));
+    await expect(groq.complete([])).rejects.toMatchObject({ reason: 'rate_limit' });
+  });
+
+  it('an answer without text → empty', async () => {
+    respond(Response.json({ choices: [] }));
+    await expect(groq.complete([])).rejects.toMatchObject({ reason: 'empty' });
+  });
+});
+
 describe('FallbackLlmClient', () => {
   const ok: LlmClient = { complete: () => Promise.resolve('spare') };
   const failing = (reason: LlmError['reason']): LlmClient => ({
@@ -60,6 +91,25 @@ describe('FallbackLlmClient', () => {
     await expect(new FallbackLlmClient([failing('rejected'), ok]).complete([])).rejects.toMatchObject({
       reason: 'rejected',
     });
+  });
+
+  it('every model is overloaded → one more round, then it gives up', async () => {
+    const complete = vi
+      .fn<LlmClient['complete']>()
+      .mockRejectedValueOnce(new LlmError('overloaded'))
+      .mockResolvedValue('second try');
+    expect(await new FallbackLlmClient([{ complete }], 0).complete([])).toBe('second try');
+
+    const down = vi.fn<LlmClient['complete']>().mockRejectedValue(new LlmError('overloaded'));
+    await expect(new FallbackLlmClient([{ complete: down }], 0).complete([])).rejects.toMatchObject({
+      reason: 'overloaded',
+    });
+    expect(down).toHaveBeenCalledTimes(2);
+  });
+
+  it('a wrong key of the spare provider does not hide why the primary one failed', async () => {
+    const both = new FallbackLlmClient([failing('rate_limit'), failing('rejected')]);
+    await expect(both.complete([])).rejects.toMatchObject({ reason: 'rate_limit' });
   });
 
   it('all models failed → reports the reason of the primary one', async () => {

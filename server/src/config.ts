@@ -16,6 +16,7 @@ export const config = {
     env.LLM_PROVIDER !== 'mock' && env.GEMINI_API_KEY
       ? { apiKey: env.GEMINI_API_KEY, models: [env.GEMINI_MODEL, ...env.GEMINI_FALLBACK_MODELS] }
       : null,
+  groq: env.GROQ_API_KEY ? { apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL } : null,
   mockLlmFlaky: env.MOCK_LLM_FLAKY === 'true',
   maxConcurrent: env.MAX_CONCURRENT,
   generationSeconds: { min: env.FAKE_GEN_MIN_S, max: env.FAKE_GEN_MAX_S },

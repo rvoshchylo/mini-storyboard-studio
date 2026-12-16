@@ -38,7 +38,7 @@ server/src/
     generationService.ts take life cycle: queued → generating → done | error, resume after a restart
     limiter.ts           at most N at once, FIFO queue
     imageGenerator.ts    fake generator: 5–20 s, ~20% failures, picsum.photos
-    llm/                 GeminiClient, FallbackLlmClient (spare models), MockLlmClient
+    llm/                 GeminiClient, GroqClient, FallbackLlmClient (spare models), MockLlmClient
   infra/store.ts         state in memory, written to server/data/db.json
   http/                  routes (app.ts) and one exception filter for all errors
 web/src/                 queries (TanStack Query: one hook per request), hooks (theme), i18n (uk, en), lib (pure functions), ui (buttons, badges, alerts, fields), components
@@ -46,7 +46,7 @@ web/src/                 queries (TanStack Query: one hook per request), hooks (
 
 **Scene → shots.** The server sends the scene and the characters to the LLM. The answer goes through `parseLlmShots`: JSON, shape, then `checkShot` for every shot. If something is wrong, the model gets its own answer back with the exact list of issues. "At most 2 attempts" is read as 2 corrections after the first answer, so 3 calls at most. If the answer is still invalid, nothing is saved and the user sees what is wrong. Besides the fields from the task, a shot has a setting, a camera and `outfits`: frames are drawn separately, so a clothes change in the story (Maya in Claire's jacket after "LATER") has to be stated in each shot.
 
-**Models.** The default is `gemini-flash-lite-latest` because of the free limits (500 requests a day against 20 for Flash, December 2026). If it is overloaded or out of quota, the models from `GEMINI_FALLBACK_MODELS` are asked in order.
+**Models.** The default is `gemini-flash-lite-latest` because of the free limits (500 requests a day against 20 for Flash, December 2026). If it is overloaded or out of quota, the models from `GEMINI_FALLBACK_MODELS` are asked in order, and then Groq, if `GROQ_API_KEY` is set: it is another company, so an overload at Google does not affect it. If Gemini is overloaded and nobody answered, the whole list is tried once more after 5 seconds.
 
 **Generation.** Every run adds a take to the shot and puts it into a limiter of 3. A failure stays inside its take; failed shots can be restarted one by one or all at once. After a server restart, takes that were queued or generating are queued again.
 
@@ -63,7 +63,7 @@ web/src/                 queries (TanStack Query: one hook per request), hooks (
 - A take drawn from an old description is marked, but it can still be approved.
 - Outfits are shown on the card but cannot be edited.
 - The prompt demands that spoken lines stay word for word. A line that is not in the script is marked on its card, but a skipped sentence is not detected.
-- Free Gemini models can be overloaded. If none of them answers, the user sees an explanation and can retry; the text stays in the field.
+- Free models can be overloaded. If none of them answers, the user sees an explanation and can retry; the text stays in the field.
 - If the page is reloaded while a scene is being split and the split then fails, the form comes back without the explanation.
 - There are no automated browser tests.
 

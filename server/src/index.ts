@@ -10,15 +10,21 @@ import { createFakeGenerator } from './services/imageGenerator';
 import { createLimiter } from './services/limiter';
 import { FallbackLlmClient } from './services/llm/fallback';
 import { GeminiClient } from './services/llm/gemini';
+import { GroqClient } from './services/llm/groq';
 import { MockLlmClient } from './services/llm/mock';
 
 const characters = JSON.parse(fs.readFileSync(config.charactersFile, 'utf8')) as Character[];
 const store = await JsonStore.open(config.dataFile);
 
-const { gemini } = config;
+const { gemini, groq } = config;
 const llm = gemini
-  ? new FallbackLlmClient(gemini.models.map((model) => new GeminiClient(gemini.apiKey, model)))
+  ? new FallbackLlmClient([
+      ...gemini.models.map((model) => new GeminiClient(gemini.apiKey, model)),
+      ...(groq ? [new GroqClient(groq.apiKey, groq.model)] : []),
+    ])
   : new MockLlmClient(config.mockLlmFlaky);
+
+const modelNames = gemini ? [...gemini.models, ...(groq ? [groq.model] : [])].join(' → ') : null;
 
 const generation = new GenerationService(
   store,
@@ -50,6 +56,6 @@ if (process.env.NODE_ENV === 'production') await app.register(fastifyStatic, { r
 
 await app.listen({ port: config.port, host: config.host });
 console.log(
-  `[server] http://${config.host}:${config.port} · LLM: ${gemini?.models.join(' → ') ?? 'mock (demo, no key)'}` +
+  `[server] http://${config.host}:${config.port} · LLM: ${modelNames ?? 'mock (demo, no key)'}` +
     (resumed ? ` · resumed takes: ${resumed}` : ''),
 );

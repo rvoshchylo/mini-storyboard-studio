@@ -20,6 +20,8 @@ const envSchema = z
             .filter(Boolean),
         ),
     ),
+    GROQ_API_KEY: orDefault(z.string().trim().optional()),
+    GROQ_MODEL: orDefault(z.string().trim().default('openai/gpt-oss-120b')),
     MOCK_LLM_FLAKY: orDefault(z.enum(['true', 'false']).default('false')),
     MAX_CONCURRENT: orDefault(z.coerce.number().int().min(1).default(3)),
     FAKE_GEN_MIN_S: orDefault(z.coerce.number().min(0).default(5)),
