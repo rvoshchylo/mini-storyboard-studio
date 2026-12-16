@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --canvas: #f5f6f8;
+  --surface: #ffffff;
+  --soft: #eceef3;
+  --soft-shine: #f6f7fa;
+  --ink: #1c2030;
+  --muted: #5d667a;
+  --line: #e3e6ec;
+  --line-strong: #b8bdca;
+  --accent: #4f46e5;
+  --accent-solid: #4f46e5;
+  --accent-soft: #e8edff;
+  --ok: #117a43;
+  --ok-solid: #117a43;
+  --ok-soft: #e6f6ed;
+  --warn: #8a4f00;
+  --warn-soft: #fff4de;
+  --danger: #b3232a;
+  --danger-soft: #fdecec;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #12141b;
+  --surface: #1b1e28;
+  --soft: #282c39;
+  --soft-shine: #343949;
+  --ink: #e7e9f0;
+  --muted: #a0a7b8;
+  --line: #313646;
+  --line-strong: #525a70;
+  --accent: #aab4ff;
+  --accent-solid: #5a52e0;
+  --accent-soft: #272c4a;
+  --ok: #6fd79d;
+  --ok-solid: #17794a;
+  --ok-soft: #17322a;
+  --warn: #f3c06b;
+  --warn-soft: #3a2e18;
+  --danger: #ff9c9c;
+  --danger-soft: #3d2226;
+}
+
+@theme {
+  /* Only the tokens below exist: bg-red-500 and the like produce no CSS. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-on-solid: #ffffff;
+  --color-scrim: rgb(0 0 0 / 0.6);
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --spacing-frame: 7.5rem;
+  --spacing-frame-sm: 5.625rem;
+  --spacing-take: 2.25rem;
+  --aspect-frame: 9 / 16;
+
+  --animate-shimmer: shimmer 1.2s linear infinite;
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-soft-shine: var(--soft-shine);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-solid: var(--ok-solid);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+@layer base {
+  html {
+    @apply bg-canvas text-ink;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition: none !important;
+    }
+  }
+}

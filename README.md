@@ -1,0 +1,71 @@
+# Mini Storyboard Studio
+
+A tool for a producer: script scene → shots (LLM) → fake frame generation → takes → approval, all on one board.
+
+## Run
+
+Node.js 22.12+ or 24+ is required.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The API runs on http://127.0.0.1:3001.
+
+It starts without any setup in demo mode: a mock LLM ignores the text and returns the shots of the sample scene (the UI says so). To use a real model, get a free key at https://aistudio.google.com/apikey, copy `.env.example` to `.env`, fill in `GEMINI_API_KEY` and restart.
+
+All variables are described in `.env.example`. `MOCK_LLM_FLAKY=true` makes the mock return invalid shots first, which shows the validate-and-correct loop without a key.
+
+`npm run check` runs everything: Prettier, ESLint, types, tests and the build.
+
+## Deploy
+
+`render.yaml` describes a free web service on Render: in production one Fastify process serves both the API and the built frontend (`npm run build`, then `NODE_ENV=production HOST=0.0.0.0 npm start`). There are no accounts, so every visitor sees and changes the same board. The free disk is temporary: the board is reset when the service restarts or wakes up after being idle.
+
+## Architecture
+
+npm workspaces: `server/` (Fastify), `web/` (React + Vite), `shared/` (types and pure rules used by both). Layers and conventions are in [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+```
+shared/rules.ts          shot rules (2–6 s, known characters, words ≤ duration × 2.5) in one function, checkShot
+server/src/
+  domain/                pure logic: LLM answer → validated shots, prompts, errors
+  services/
+    boardService.ts      every action on the board: scene, edit, generate, approve
+    shotPlanner.ts       LLM → validation → up to 2 corrections
+    generationService.ts take life cycle: queued → generating → done | error, resume after a restart
+    limiter.ts           at most N at once, FIFO queue
+    imageGenerator.ts    fake generator: 5–20 s, ~20% failures, picsum.photos
+    llm/                 GeminiClient, FallbackLlmClient (spare models), MockLlmClient
+  infra/store.ts         state in memory, written to server/data/db.json
+  http/                  routes (app.ts) and one exception filter for all errors
+web/src/                 queries (TanStack Query: one hook per request), hooks (theme), i18n (uk, en), lib (pure functions), ui (buttons, badges, alerts, fields), components
+```
+
+**Scene → shots.** The server sends the scene and the characters to the LLM. The answer goes through `parseLlmShots`: JSON, shape, then `checkShot` for every shot. If something is wrong, the model gets its own answer back with the exact list of issues. "At most 2 attempts" is read as 2 corrections after the first answer, so 3 calls at most. If the answer is still invalid, nothing is saved and the user sees what is wrong. Besides the fields from the task, a shot has a setting, a camera and `outfits`: frames are drawn separately, so a clothes change in the story (Maya in Claire's jacket after "LATER") has to be stated in each shot.
+
+**Models.** The default is `gemini-flash-lite-latest` because of the free limits (500 requests a day against 20 for Flash, December 2026). If it is overloaded or out of quota, the models from `GEMINI_FALLBACK_MODELS` are asked in order.
+
+**Generation.** Every run adds a take to the shot and puts it into a limiter of 3. A failure stays inside its take; failed shots can be restarted one by one or all at once. After a server restart, takes that were queued or generating are queued again.
+
+**Board.** The state lives on the server, so a page reload loses nothing, including a scene that is being split. The page polls it every 1.5 s with `useQuery`; each action is a `useMutation` whose response becomes the new state at once. Frames have a fixed 9:16 box in every state, so results do not move the page.
+
+**Styles.** Tailwind CSS 4. Colors, radii and frame sizes are tokens in `web/src/styles.css`; the default Tailwind palette is switched off, and the dark theme only changes the token values.
+
+**Language and theme.** Ukrainian and English, light and dark. The first choice follows the browser and the system, later ones are kept in `localStorage`. The server returns error codes; the texts are in the frontend.
+
+## Known limitations
+
+- One scene at a time: a new scene replaces the board.
+- A running generation cannot be cancelled. After the scene is replaced, it finishes in the background and holds its slot.
+- After an edit of the action the approval is removed, but older takes are not marked as drawn from the old description.
+- Outfits are shown on the card but cannot be edited.
+- The prompt demands that spoken lines stay word for word. A line that is not in the script is marked on its card, but a skipped sentence is not detected.
+- Free Gemini models can be overloaded. If none of them answers, the user sees an explanation and can retry; the text stays in the field.
+- If the page is reloaded while a scene is being split and the split then fails, the form comes back without the explanation.
+- There are no automated browser tests.
+
+## Decisions and trade-offs
+
+_TODO: 5–10 sentences._
