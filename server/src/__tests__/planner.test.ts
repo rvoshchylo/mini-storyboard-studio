@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Character } from '../../../shared/types';
+import { NOT_A_SCENE_REPLY } from '../domain/prompts';
 import type { LlmClient, LlmMessage } from '../services/llm/types';
 import { planShots } from '../services/shotPlanner';
 
@@ -38,6 +39,12 @@ describe('planShots', () => {
     const fixRequest = calls[1]!;
     expect(fixRequest.map((m) => m.role)).toEqual(['user', 'assistant', 'user']);
     expect(fixRequest[2]!.content).toMatch(/duration 9 is outside/);
+  });
+
+  it('not a scene → stops at once, without corrections', async () => {
+    const { llm, calls } = scripted([JSON.stringify(NOT_A_SCENE_REPLY)]);
+    await expect(planShots('asdfgh', characters, llm)).rejects.toMatchObject({ code: 'NOT_A_SCENE' });
+    expect(calls).toHaveLength(1);
   });
 
   it('at most 2 corrections (3 calls), then returns the issues', async () => {

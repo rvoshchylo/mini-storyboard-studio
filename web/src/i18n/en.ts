@@ -113,6 +113,8 @@ export const en = {
     PLANNING_IN_PROGRESS: 'A scene is already being split — please wait.',
     SHOT_BUSY: 'This shot is queued or generating — wait for the result.',
     TAKE_NOT_READY: 'Only a finished take can be approved.',
+    NOT_A_SCENE:
+      'This does not look like a scene. Describe what happens and who says what, or insert the sample.',
     LLM_INVALID:
       'The model could not produce valid shots (attempts: {{attempts}}). The board was not changed.',
     SHOT_INVALID: 'Changes were not saved — the shot breaks the rules.',

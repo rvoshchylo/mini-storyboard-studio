@@ -4,6 +4,8 @@ import { describeIssueForLlm } from './issueText';
 
 const SAFE_LINE_WORDS = 10;
 
+export const NOT_A_SCENE_REPLY = { error: 'not_a_scene' };
+
 export function buildPlanPrompt(sceneText: string, characters: Character[]): string {
   const roster = characters
     .map((c) => `- id "${c.id}": ${c.name}; ${c.look}; wearing ${c.outfit}`)
@@ -30,6 +32,8 @@ Hard rules (a program will verify them):
 Reply with ONE JSON object and nothing else:
 {"shots":[{"n":1,"duration":4,"characters":["maya"],"outfits":{},"setting":"rooftop restaurant, evening","camera":"wide shot","action":"what we see, one or two sentences","line":null}]}
 "line" is either null or {"speaker":"<character id>","text":"<exact words>"}.
+
+Exception: if the text below describes nothing that can be filmed (random letters, a meaningless set of words), do not invent a story. Reply with ${JSON.stringify(NOT_A_SCENE_REPLY)} instead. A short, rough or unfinished scene in any language is still a scene: split it.
 
 Scene:
 """

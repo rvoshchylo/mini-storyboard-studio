@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { checkShot } from '../../../shared/rules';
 import type { Issue, Shot } from '../../../shared/types';
+import { BoardError } from './errors';
+import { NOT_A_SCENE_REPLY } from './prompts';
 
 export type ShotDraft = Omit<Shot, 'id' | 'takes' | 'approvedTakeId'>;
 
@@ -13,6 +15,8 @@ const rawShotSchema = z.object({
   action: z.string(),
   line: z.object({ speaker: z.string(), text: z.string() }).nullable().optional(),
 });
+
+const notASceneSchema = z.object({ error: z.literal(NOT_A_SCENE_REPLY.error) });
 
 const MAX_SHOTS = 40;
 
@@ -33,6 +37,8 @@ export function parseLlmShots(raw: string, knownIds: string[]): ParseResult {
   } catch {
     return fail({ code: 'bad_json' });
   }
+
+  if (notASceneSchema.safeParse(json).success) throw new BoardError('NOT_A_SCENE');
 
   const wrapped = Array.isArray(json) ? { shots: json } : json;
   const parsed = z.object({ shots: z.array(rawShotSchema) }).safeParse(wrapped);

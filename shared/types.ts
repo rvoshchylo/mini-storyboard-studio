@@ -84,6 +84,7 @@ export type ApiErrorCode =
   | 'PLANNING_IN_PROGRESS'
   | 'SHOT_BUSY'
   | 'TAKE_NOT_READY'
+  | 'NOT_A_SCENE'
   | 'LLM_INVALID'
   | 'LLM_UNAVAILABLE'
   | 'SHOT_INVALID'
