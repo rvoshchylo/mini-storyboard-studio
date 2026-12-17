@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { api } from './api';
+import { api } from '../api';
 
 const respond = (res: Response) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(res));
 afterEach(() => vi.unstubAllGlobals());

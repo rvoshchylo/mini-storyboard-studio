@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { SAMPLE_SCENE } from '../sampleScene';
-import { isInScript } from './script';
+import { isInScript } from '../lib/script';
 
 it.each([
   ['a piece of a speech across line breaks', 'I wanted to tell you myself, before the board meeting,', true],

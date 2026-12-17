@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Shot, Take, TakeStatus } from '../../../shared/types';
-import { boardStats, LATEST, nextStepAfterFailure, previewTake, queuePositions } from './board';
+import { boardStats, LATEST, nextStepAfterFailure, previewTake, queuePositions } from '../lib/board';
 
 const take = (id: string, status: TakeStatus, seq = 0): Take => ({
   id,

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { en } from './en';
-import { uk } from './uk';
+import { en } from '../i18n/en';
+import { uk } from '../i18n/uk';
 
 const PLURAL = /_(one|few|many|other)$/;
 

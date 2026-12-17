@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { ApiErrorCode } from '../../../shared/types';
 import { ApiError } from '../api';
 import { en } from '../i18n/en';
-import { errorText } from './errorText';
+import { errorText } from '../lib/errorText';
 
 beforeAll(() => i18n.init({ resources: { en: { translation: en } }, lng: 'en' }));
 
