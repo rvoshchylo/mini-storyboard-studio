@@ -28,7 +28,7 @@ export function Toolbar() {
           </button>
         ))}
       </div>
-      <Button square onClick={toggle} aria-label={themeLabel} title={themeLabel}>
+      <Button square onClick={(e) => toggle(e.currentTarget)} aria-label={themeLabel} title={themeLabel}>
         {theme === 'dark' ? '☀\uFE0E' : '☾'}
       </Button>
     </div>

@@ -90,6 +90,22 @@
   --color-danger-soft: var(--danger-soft);
 }
 
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: theme-reveal 0.5s ease-in-out;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(hypot(100vw, 100vh) at var(--reveal-x) var(--reveal-y));
+  }
+}
+
 @layer base {
   html {
     @apply bg-canvas text-ink;
