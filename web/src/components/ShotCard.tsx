@@ -5,12 +5,12 @@ import { isActive, shotStatus } from '../../../shared/rules';
 import type { BoardMeta, Character, Shot, ShotStatus } from '../../../shared/types';
 import { LATEST, nextStepAfterFailure, previewTake, type TakeSelection } from '../lib/board';
 import { errorText } from '../lib/errorText';
-import { isInScript } from '../lib/script';
 import { useApproveTake, useGenerateShot, useUnapproveShot } from '../queries/board';
 import { Alert } from '../ui/Alert';
 import { Badge, type BadgeTone } from '../ui/Badge';
-import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
+import { ShotActions } from './ShotActions';
+import { ShotDetails } from './ShotDetails';
 import { ShotEditor } from './ShotEditor';
 import { ShotMedia } from './ShotMedia';
 import { TakesDialog } from './TakesDialog';
@@ -67,7 +67,6 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
     isStale(preview, shot, characters) &&
     t('shot.takeStale', { n: shot.takes.indexOf(preview) + 1 });
   const problemTone = !actionError && shot.approvedTakeId ? 'warn' : 'danger';
-  const outfitChanges = Object.entries(shot.outfits ?? {}).filter(([id]) => shot.characters.includes(id));
 
   return (
     <article
@@ -108,26 +107,7 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
           </span>
         </div>
 
-        {!editing && (
-          <>
-            <p className="text-sm text-muted">{[shot.setting, shot.camera].filter(Boolean).join(' · ')}</p>
-            <p>{shot.action}</p>
-            {outfitChanges.length > 0 && (
-              <p className="text-sm text-muted">
-                {t('shot.outfits')}:{' '}
-                {outfitChanges.map(([id, outfit]) => `${nameOf(id)} — ${outfit}`).join('; ')}
-              </p>
-            )}
-            {shot.line && (
-              <p className="rounded-control bg-soft px-2.5 py-1.5 text-sm">
-                <b>{nameOf(shot.line.speaker)}:</b> «{shot.line.text}»
-                {!isInScript(shot.line.text, script) && (
-                  <span className="ml-2 text-xs text-warn">⚠ {t('shot.notInScript')}</span>
-                )}
-              </p>
-            )}
-          </>
-        )}
+        {!editing && <ShotDetails shot={shot} script={script} nameOf={nameOf} />}
       </div>
       <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:col-start-2">
         {editing ? (
@@ -153,39 +133,19 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
               )}
             </div>
 
-            <div className="mt-auto flex flex-wrap gap-2 pt-1.5">
-              <div className="basis-full sm:basis-auto">
-                <Button
-                  variant="primary"
-                  disabled={busy}
-                  onClick={() => {
-                    setSelection(LATEST);
-                    run(() => generate.mutate());
-                  }}
-                >
-                  {shot.takes.length === 0 ? t('shot.generate') : t('shot.generateAgain')}
-                </Button>
-              </div>
-              <Button onClick={() => setEditing(true)} disabled={busy}>
-                {t('shot.edit')}
-              </Button>
-              {preview?.status === 'done' &&
-                (preview.id === shot.approvedTakeId ? (
-                  <Button variant="ghost" disabled={sending} onClick={() => run(() => unapprove.mutate())}>
-                    {t('shot.unapprove')}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="approve"
-                    disabled={sending}
-                    onClick={() => run(() => approve.mutate(preview.id))}
-                  >
-                    {shot.takes.length > 1
-                      ? t('shot.approveTake', { n: shot.takes.indexOf(preview) + 1 })
-                      : t('shot.approve')}
-                  </Button>
-                ))}
-            </div>
+            <ShotActions
+              shot={shot}
+              preview={preview}
+              busy={busy}
+              sending={sending}
+              onGenerate={() => {
+                setSelection(LATEST);
+                run(() => generate.mutate());
+              }}
+              onEdit={() => setEditing(true)}
+              onApprove={(takeId) => run(() => approve.mutate(takeId))}
+              onUnapprove={() => run(() => unapprove.mutate())}
+            />
           </>
         )}
       </div>

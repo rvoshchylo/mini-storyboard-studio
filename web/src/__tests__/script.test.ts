@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { SAMPLE_SCENE } from '../sampleScene';
+import { SAMPLE_SCENE } from '../lib/sampleScene';
 import { isInScript } from '../lib/script';
 
 it.each([
