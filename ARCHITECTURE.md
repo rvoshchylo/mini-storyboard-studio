@@ -65,7 +65,7 @@ Not used on purpose: full Clean Architecture or DDD (too much ceremony for one a
 - Every asynchronous state keeps the same space, so nothing jumps.
 
 **Tests**
-- Tests live in `src/__tests__/` of each workspace, one file per module or topic.
+- Tests live in `server/src/__tests__/` and `web/src/__tests__/`, one file per module or topic; `shared/` is tested from there.
 - Mostly unit tests of pure logic, plus HTTP tests of the API with a controlled generator.
 - No network and no real waiting for generation: the delay and the randomness are parameters.
 
