@@ -4,6 +4,7 @@ const orDefault = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v ===
 
 const envSchema = z
   .object({
+    NODE_ENV: orDefault(z.enum(['development', 'test', 'production']).default('development')),
     PORT: orDefault(z.coerce.number().int().min(1).max(65535).default(3001)),
     HOST: orDefault(z.string().trim().default('127.0.0.1')),
     LLM_PROVIDER: orDefault(z.enum(['auto', 'gemini', 'mock']).default('auto')),

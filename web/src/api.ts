@@ -40,7 +40,7 @@ async function request(
 export const api = {
   state: (signal?: AbortSignal) => request('GET', '/api/state', { signal }),
   createScene: (text: string) => request('POST', '/api/scene', { body: { text } }),
-  editShot: (id: string, patch: ShotPatch) => request('PUT', `/api/shots/${id}`, { body: patch }),
+  editShot: (id: string, patch: ShotPatch) => request('PATCH', `/api/shots/${id}`, { body: patch }),
   generate: (id: string) => request('POST', `/api/shots/${id}/generate`),
   generateAll: () => request('POST', '/api/generate-all'),
   retryFailed: () => request('POST', '/api/retry-failed'),

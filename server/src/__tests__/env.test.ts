@@ -12,6 +12,7 @@ describe('parseEnv', () => {
   });
 
   it.each([
+    [{ NODE_ENV: 'prod' }, /NODE_ENV/],
     [{ MAX_CONCURRENT: '0' }, /MAX_CONCURRENT/],
     [{ FAKE_GEN_FAIL_RATE: '20' }, /FAKE_GEN_FAIL_RATE/],
     [{ FAKE_GEN_MIN_S: '30' }, /FAKE_GEN_MIN_S/],

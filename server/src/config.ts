@@ -11,7 +11,8 @@ const env = parseEnv(process.env);
 export const config = {
   port: env.PORT,
   host: env.HOST,
-  webDir: path.resolve(serverDir, '..', 'web', 'dist'),
+  /** In development Vite serves the frontend. */
+  webDir: env.NODE_ENV === 'production' ? path.resolve(serverDir, '..', 'web', 'dist') : null,
   gemini:
     env.LLM_PROVIDER !== 'mock' && env.GEMINI_API_KEY
       ? { apiKey: env.GEMINI_API_KEY, models: [env.GEMINI_MODEL, ...env.GEMINI_FALLBACK_MODELS] }

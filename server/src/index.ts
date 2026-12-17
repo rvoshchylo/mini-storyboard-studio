@@ -52,7 +52,7 @@ const app = buildApp(
   }),
 );
 
-if (process.env.NODE_ENV === 'production') await app.register(fastifyStatic, { root: config.webDir });
+if (config.webDir) await app.register(fastifyStatic, { root: config.webDir });
 
 await app.listen({ port: config.port, host: config.host });
 console.log(

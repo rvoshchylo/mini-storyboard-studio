@@ -26,7 +26,7 @@ function setup(complete: () => Promise<string> = () => Promise.resolve(reply(4))
       meta: { llmProvider: 'mock', maxConcurrent: 3, generationSeconds: { min: 5, max: 20 } },
     }),
   );
-  const call = async (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) => {
+  const call = async (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, payload?: object) => {
     const res = await app.inject({ method, url, payload });
     return { status: res.statusCode, body: res.json<BoardState & ApiErrorBody>() };
   };
@@ -44,7 +44,7 @@ describe('API', () => {
     expect(take.status).toBe('generating');
     expect((await call('POST', `${shotUrl}/takes/${take.id}/approve`)).status).toBe(409);
     expect((await call('POST', `${shotUrl}/generate`)).status).toBe(409);
-    expect((await call('PUT', shotUrl, { action: 'x' })).status).toBe(409);
+    expect((await call('PATCH', shotUrl, { action: 'x' })).status).toBe(409);
 
     calls[0]!.succeed();
     await flush();
@@ -83,9 +83,9 @@ describe('API', () => {
     const url = `/api/shots/${body.shots[0]!.id}`;
 
     const long = { speaker: 'claire', text: 'w '.repeat(11) };
-    expect((await call('PUT', url, { line: long })).status).toBe(422);
+    expect((await call('PATCH', url, { line: long })).status).toBe(422);
 
-    const ok = await call('PUT', url, { line: { speaker: 'claire', text: 'Hi.' } });
+    const ok = await call('PATCH', url, { line: { speaker: 'claire', text: 'Hi.' } });
     expect(ok.body.shots[0]!.characters).toEqual(['maya', 'claire']);
   });
 
@@ -94,7 +94,7 @@ describe('API', () => {
     const { body } = await call('POST', '/api/scene', { text: SCENE });
     const url = `/api/shots/${body.shots[0]!.id}`;
     const charactersAfter = async (patch: object) =>
-      (await call('PUT', url, patch)).body.shots[0]!.characters;
+      (await call('PATCH', url, patch)).body.shots[0]!.characters;
 
     expect(await charactersAfter({ characters: ['maya', 'claire'] })).toEqual(['maya', 'claire']);
     expect(await charactersAfter({ characters: ['maya'] })).toEqual(['maya']);
@@ -111,9 +111,9 @@ describe('API', () => {
     await flush();
     await call('POST', `${url}/takes/${takeId}/approve`);
 
-    const lineOnly = await call('PUT', url, { line: { speaker: 'maya', text: 'Hi.' } });
+    const lineOnly = await call('PATCH', url, { line: { speaker: 'maya', text: 'Hi.' } });
     expect(lineOnly.body.shots[0]!.approvedTakeId).toBe(takeId);
-    const action = await call('PUT', url, { action: 'Maya leaves' });
+    const action = await call('PATCH', url, { action: 'Maya leaves' });
     expect(action.body.shots[0]!.approvedTakeId).toBeNull();
     expect(action.body.shots[0]!.takes).toHaveLength(1);
   });
@@ -162,7 +162,7 @@ describe('API', () => {
     const { call, store } = setup();
     const { body } = await call('POST', '/api/scene', { text: SCENE });
     const before = JSON.stringify(store.data.shots);
-    expect((await call('PUT', `/api/shots/${body.shots[0]!.id}`, patch)).status).toBe(422);
+    expect((await call('PATCH', `/api/shots/${body.shots[0]!.id}`, patch)).status).toBe(422);
     expect(JSON.stringify(store.data.shots)).toBe(before);
   });
 
@@ -170,7 +170,7 @@ describe('API', () => {
     const { call } = setup();
     const { body } = await call('POST', '/api/scene', { text: SCENE });
     const patch = { line: { speaker: 'maya', text: '  ' } };
-    expect((await call('PUT', `/api/shots/${body.shots[0]!.id}`, patch)).body.shots[0]!.line).toBeNull();
+    expect((await call('PATCH', `/api/shots/${body.shots[0]!.id}`, patch)).body.shots[0]!.line).toBeNull();
   });
 
   it('a failed take cannot be approved, and the next one is added after it', async () => {

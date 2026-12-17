@@ -24,7 +24,7 @@ export function buildApp(board: BoardService): FastifyInstance {
   app.post('/api/scene', (req) => board.createScene(sceneBody.parse(req.body).text));
   app.post('/api/generate-all', () => board.generateAllNew());
   app.post('/api/retry-failed', () => board.retryFailed());
-  app.put<ShotParams>('/api/shots/:id', (req) => board.editShot(req.params.id, shotPatch.parse(req.body)));
+  app.patch<ShotParams>('/api/shots/:id', (req) => board.editShot(req.params.id, shotPatch.parse(req.body)));
   app.post<ShotParams>('/api/shots/:id/generate', (req) => board.generate(req.params.id));
   app.delete<ShotParams>('/api/shots/:id/approval', (req) => board.unapprove(req.params.id));
   app.post<TakeParams>('/api/shots/:id/takes/:takeId/approve', (req) =>
