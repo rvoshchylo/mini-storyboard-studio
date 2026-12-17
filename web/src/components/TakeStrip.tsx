@@ -3,14 +3,14 @@ import { isStale } from '../../../shared/imagePrompt';
 import type { Character, Shot } from '../../../shared/types';
 import { cx } from '../ui/cx';
 
-interface Props {
+interface TakeStripProps {
   shot: Shot;
   characters: Character[];
   selectedId: string | undefined;
   onSelect: (takeId: string) => void;
 }
 
-export function TakeStrip({ shot, characters, selectedId, onSelect }: Props) {
+export function TakeStrip({ shot, characters, selectedId, onSelect }: TakeStripProps) {
   const { t } = useTranslation();
   return (
     <div className="flex min-h-16 flex-wrap gap-1.5" role="group" aria-label={t('takes.label')}>

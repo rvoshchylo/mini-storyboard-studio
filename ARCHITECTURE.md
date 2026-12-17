@@ -58,6 +58,7 @@ Not used on purpose: full Clean Architecture or DDD (too much ceremony for one a
 
 **Frontend**
 - `api.ts` is the only place with `fetch`. Components never call it: server state goes through TanStack Query hooks in `queries/board.ts`, one hook per request.
+- Props are named after the component (`ShotCardProps`) and stay in its file; types used in several places live in `shared/types.ts`.
 - `useState` holds only UI state: an open editor, a selected take.
 - All texts go through `t()`. Keys are typed, and a test keeps both languages in step.
 - Styles are Tailwind classes built on the tokens from `styles.css`. A new color is a new token with a light and a dark value, never a raw value in a component.

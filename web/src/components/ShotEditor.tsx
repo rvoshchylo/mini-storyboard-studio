@@ -18,13 +18,13 @@ import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { CONTROL, Field } from '../ui/Field';
 
-interface Props {
+interface ShotEditorProps {
   shot: Shot;
   characters: Character[];
   onClose: () => void;
 }
 
-export function ShotEditor({ shot, characters, onClose }: Props) {
+export function ShotEditor({ shot, characters, onClose }: ShotEditorProps) {
   const { t } = useTranslation();
   const editShot = useEditShot(shot.id);
   const { isPending, error } = editShot;

@@ -37,14 +37,14 @@ function Frame({ url, onOpen }: { url: string | undefined; onOpen: () => void })
   );
 }
 
-interface Props {
+interface ShotMediaProps {
   take: Take | undefined;
   queuePosition: number | undefined;
   expected: BoardMeta['generationSeconds'];
   onOpen: () => void;
 }
 
-export function ShotMedia({ take, queuePosition, expected, onOpen }: Props) {
+export function ShotMedia({ take, queuePosition, expected, onOpen }: ShotMediaProps) {
   const { t } = useTranslation();
   return (
     <div

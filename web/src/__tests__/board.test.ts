@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Shot, Take, TakeStatus } from '../../../shared/types';
-import { boardStats, LATEST, nextStepAfterFailure, previewTake, queuePositions } from '../lib/board';
+import {
+  boardStats,
+  isRetrying,
+  LATEST,
+  nextStepAfterFailure,
+  previewTake,
+  queuePositions,
+} from '../lib/board';
 
 const take = (id: string, status: TakeStatus, seq = 0): Take => ({
   id,
@@ -61,6 +68,16 @@ describe('previewTake', () => {
     expect(previewTake(approved, LATEST)?.id).toBe('b');
   });
   it('no takes → nothing', () => expect(previewTake(shot([]), null)).toBeUndefined());
+});
+
+describe('isRetrying', () => {
+  const bad = take('bad', 'error');
+  it.each([
+    ['failed and started again', shot([bad, take('b', 'queued')]), true],
+    ['failed and not started again', shot([bad]), false],
+    ['the first take is running', shot([take('a', 'generating')]), false],
+    ['a new take after a good one', shot([take('a', 'done'), take('b', 'generating')]), false],
+  ])('%s', (_name, value, expected) => expect(isRetrying(value)).toBe(expected));
 });
 
 describe('nextStepAfterFailure', () => {

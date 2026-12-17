@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Shot, Take } from '../../../shared/types';
 import { Button } from '../ui/Button';
 
-interface Props {
+interface ShotActionsProps {
   shot: Shot;
   preview: Take | undefined;
   /** A request is in flight or a take is being generated. */
@@ -24,7 +24,7 @@ export function ShotActions({
   onEdit,
   onApprove,
   onUnapprove,
-}: Props) {
+}: ShotActionsProps) {
   const { t } = useTranslation();
 
   return (

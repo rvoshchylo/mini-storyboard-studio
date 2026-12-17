@@ -4,7 +4,7 @@ import { boardStats } from '../lib/board';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
-interface Props {
+interface ProgressHeaderProps {
   board: BoardState;
   busy: boolean;
   onGenerateAll: () => void;
@@ -12,7 +12,13 @@ interface Props {
   onNewScene: () => void;
 }
 
-export function ProgressHeader({ board, busy, onGenerateAll, onRetryFailed, onNewScene }: Props) {
+export function ProgressHeader({
+  board,
+  busy,
+  onGenerateAll,
+  onRetryFailed,
+  onNewScene,
+}: ProgressHeaderProps) {
   const { t } = useTranslation();
   const { total, approved, generating, queued, failed, notStarted, toReview } = boardStats(board.shots);
   const title = t('progress.title', { approved, count: total });

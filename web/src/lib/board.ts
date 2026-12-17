@@ -1,4 +1,4 @@
-import { hasFailed, shotStatus } from '../../../shared/rules';
+import { hasFailed, isActive, shotStatus } from '../../../shared/rules';
 import type { Shot, Take } from '../../../shared/types';
 
 export interface BoardStats {
@@ -41,6 +41,11 @@ export function previewTake(shot: Shot, selection: TakeSelection): Take | undefi
   if (selection === LATEST) return latest;
   return byId(selection) ?? byId(shot.approvedTakeId) ?? latest;
 }
+
+export const isRetrying = (shot: Shot): boolean => {
+  const [previous, latest] = shot.takes.slice(-2);
+  return previous?.status === 'error' && latest !== undefined && isActive(latest);
+};
 
 export type NextStep = 'retry' | 'editOrRetry' | 'retryOrApprove' | 'nothing';
 

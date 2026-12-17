@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { isStale } from '../../../shared/imagePrompt';
 import { isActive, shotStatus } from '../../../shared/rules';
 import type { BoardMeta, Character, Shot, ShotStatus } from '../../../shared/types';
-import { LATEST, nextStepAfterFailure, previewTake, type TakeSelection } from '../lib/board';
+import { isRetrying, LATEST, nextStepAfterFailure, previewTake, type TakeSelection } from '../lib/board';
 import { errorText } from '../lib/errorText';
 import { useApproveTake, useGenerateShot, useUnapproveShot } from '../queries/board';
 import { Alert } from '../ui/Alert';
@@ -16,7 +16,7 @@ import { ShotMedia } from './ShotMedia';
 import { TakesDialog } from './TakesDialog';
 import { TakeStrip } from './TakeStrip';
 
-interface Props {
+interface ShotCardProps {
   shot: Shot;
   script: string;
   characters: Character[];
@@ -31,7 +31,7 @@ const STATUS_TONE: Record<ShotStatus, BadgeTone> = {
   error: 'danger',
 };
 
-export function ShotCard({ shot, script, characters, queue, expected }: Props) {
+export function ShotCard({ shot, script, characters, queue, expected }: ShotCardProps) {
   const { t } = useTranslation();
   const generate = useGenerateShot(shot.id);
   const approve = useApproveTake(shot.id);
@@ -62,6 +62,8 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
       t(`nextSteps.${nextStepAfterFailure(shot)}`),
     ].join(' ');
   const problem = actionError ? errorText(t, actionError) : takeError;
+  const retryNotice =
+    isRetrying(shot) && t('shot.retrying', { failed: shot.takes.length - 1, n: shot.takes.length });
   const staleNotice =
     preview &&
     isStale(preview, shot, characters) &&
@@ -126,7 +128,12 @@ export function ShotCard({ shot, script, characters, queue, expected }: Props) {
                   {problem}
                 </Alert>
               )}
-              {!problem && staleNotice && (
+              {!problem && retryNotice && (
+                <Alert compact tone="info">
+                  {retryNotice}
+                </Alert>
+              )}
+              {!problem && !retryNotice && staleNotice && (
                 <Alert compact tone="warn">
                   {staleNotice}
                 </Alert>

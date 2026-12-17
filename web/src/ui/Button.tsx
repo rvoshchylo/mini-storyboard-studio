@@ -8,12 +8,12 @@ const VARIANTS = {
   approve: 'border-ok-solid bg-ok-solid text-on-solid enabled:hover:opacity-90',
 };
 
-interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
+interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
   variant?: keyof typeof VARIANTS;
   square?: boolean;
 }
 
-export const Button = ({ variant = 'default', square = false, ...props }: Props) => (
+export const Button = ({ variant = 'default', square = false, ...props }: ButtonProps) => (
   <button
     type="button"
     className={cx(

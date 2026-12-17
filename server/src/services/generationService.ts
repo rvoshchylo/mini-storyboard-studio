@@ -6,7 +6,7 @@ import { findTake } from '../domain/board';
 import type { Limiter } from './limiter';
 import { GenerationError, type BoardStore, type ImageGenerator } from './ports';
 
-type Outcome = { imageUrl: string } | { errorCode: GenerationErrorCode };
+type GenerationOutcome = { imageUrl: string } | { errorCode: GenerationErrorCode };
 
 export class GenerationService {
   constructor(
@@ -71,7 +71,7 @@ export class GenerationService {
     await this.store.save();
   }
 
-  private async tryGenerate(take: Take): Promise<Outcome> {
+  private async tryGenerate(take: Take): Promise<GenerationOutcome> {
     try {
       return await this.generator.generate({ seed: take.id, prompt: take.prompt });
     } catch (e) {

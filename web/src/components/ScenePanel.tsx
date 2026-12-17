@@ -11,7 +11,7 @@ import { cx } from '../ui/cx';
 import { CONTROL } from '../ui/Field';
 import { Spinner } from '../ui/Spinner';
 
-interface Props {
+interface ScenePanelProps {
   initialText?: string;
   planningSince: string | undefined;
   demoMode: boolean;
@@ -19,7 +19,7 @@ interface Props {
   onCancel?: () => void;
 }
 
-export function ScenePanel({ initialText = '', planningSince, demoMode, onDone, onCancel }: Props) {
+export function ScenePanel({ initialText = '', planningSince, demoMode, onDone, onCancel }: ScenePanelProps) {
   const { t } = useTranslation();
   const [text, setText] = useState(initialText);
   const createScene = useCreateScene();

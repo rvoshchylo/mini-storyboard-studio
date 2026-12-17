@@ -53,6 +53,7 @@ export const en = {
     unapprove: 'Remove approval',
     notInScript: 'differs from the script',
     takeFailed: 'Take {{n}} failed.',
+    retrying: 'Take {{failed}} failed. Trying again: take {{n}}.',
     takeStale: 'Take {{n}} was drawn from an old description. Generate again to update the frame.',
   },
   status: {

@@ -13,13 +13,13 @@ const TONES = {
 
 export type BadgeTone = keyof typeof TONES;
 
-interface Props {
+interface BadgeProps {
   tone: BadgeTone;
   href?: string;
   children: ReactNode;
 }
 
-export function Badge({ tone, href, children }: Props) {
+export function Badge({ tone, href, children }: BadgeProps) {
   const className = cx('rounded-full border px-2.5 py-0.5 text-xs font-semibold', TONES[tone]);
   return href ? (
     <a className={cx(className, 'hover:underline')} href={href}>

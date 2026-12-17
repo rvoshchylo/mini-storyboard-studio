@@ -5,7 +5,7 @@ import type { Character, Shot } from '../../../shared/types';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
-interface Props {
+interface TakesDialogProps {
   shot: Shot;
   characters: Character[];
   disabled: boolean;
@@ -13,7 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function TakesDialog({ shot, characters, disabled, onApprove, onClose }: Props) {
+export function TakesDialog({ shot, characters, disabled, onApprove, onClose }: TakesDialogProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
 

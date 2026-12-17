@@ -1,6 +1,6 @@
 import type { LlmClient, LlmMessage } from './types';
 
-type Raw = {
+type MockShot = {
   duration: number;
   characters: string[];
   outfits?: Record<string, string>;
@@ -15,7 +15,7 @@ const ROOF_LATE = 'rooftop restaurant, empty, dark night';
 const LATER_MAYA = "red silk slip dress, Claire's grey suit jacket over her shoulders";
 const LATER_CLAIRE = 'white shirt, grey suit trousers, no jacket';
 
-const GOOD: Raw[] = [
+const GOOD: MockShot[] = [
   {
     duration: 4,
     characters: ['maya'],
@@ -120,7 +120,7 @@ const GOOD: Raw[] = [
   },
 ];
 
-const BAD: Raw[] = [
+const BAD: MockShot[] = [
   GOOD[0]!,
   GOOD[1]!,
   {
@@ -152,7 +152,7 @@ const BAD: Raw[] = [
   },
 ];
 
-const toJson = (list: Raw[]) => JSON.stringify({ shots: list.map((s, i) => ({ n: i + 1, ...s })) });
+const toJson = (list: MockShot[]) => JSON.stringify({ shots: list.map((s, i) => ({ n: i + 1, ...s })) });
 
 export class MockLlmClient implements LlmClient {
   constructor(

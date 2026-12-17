@@ -8,13 +8,13 @@ const TONES = {
   danger: 'bg-danger-soft text-danger',
 };
 
-interface Props {
+interface AlertProps {
   tone: keyof typeof TONES;
   compact?: boolean;
   children: ReactNode;
 }
 
-export const Alert = ({ tone, compact = false, children }: Props) => (
+export const Alert = ({ tone, compact = false, children }: AlertProps) => (
   <div
     role={tone === 'danger' ? 'alert' : undefined}
     className={cx(

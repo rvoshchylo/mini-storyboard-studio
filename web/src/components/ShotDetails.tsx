@@ -2,13 +2,13 @@ import { useTranslation } from 'react-i18next';
 import type { Shot } from '../../../shared/types';
 import { isInScript } from '../lib/script';
 
-interface Props {
+interface ShotDetailsProps {
   shot: Shot;
   script: string;
   nameOf: (characterId: string) => string;
 }
 
-export function ShotDetails({ shot, script, nameOf }: Props) {
+export function ShotDetails({ shot, script, nameOf }: ShotDetailsProps) {
   const { t } = useTranslation();
   const outfitChanges = Object.entries(shot.outfits ?? {}).filter(([id]) => shot.characters.includes(id));
 
